@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How many Qurans do you scroll past in a year?</title>
+<meta name="description" content="One question. See how many times the hours on your phone would take you through the whole Quran.">
+<link rel="canonical" href="https://uygaracar.github.io/ayahscroll-site/scrolled.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How many Qurans do you scroll past in a year?">
+<meta property="og:description" content="One question. No sign-up, nothing stored.">
+<meta property="og:url" content="https://uygaracar.github.io/ayahscroll-site/scrolled.html">
+<meta property="og:image" content="https://uygaracar.github.io/ayahscroll-site/scrolled-card.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6840646424">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
+<style>
+main { max-width: 560px; text-align: center; padding-top: 32px; }
+h1 { font-size: clamp(1.8rem, 7vw, 2.4rem); text-wrap: balance; margin: 18px 0 28px; }
+.langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.langs button { background: none; border: 0; color: var(--muted); font: inherit; font-size: .9rem; padding: 10px 12px; cursor: pointer; border-radius: 10px; }
+.langs button[aria-pressed=true] { color: var(--gold); font-weight: 600; }
+.card { padding: 26px 22px; }
+label { display: block; font-weight: 600; }
+.hours { color: var(--gold); font: 600 1.5rem/1.3 "New York", "Iowan Old Style", Georgia, serif; margin: 10px 0 2px; }
+input[type=range] { width: 100%; height: 44px; accent-color: var(--gold); margin: 0; }
+.number { font: 600 clamp(6rem, 32vw, 9rem)/1 "New York", "Iowan Old Style", Georgia, serif; color: var(--gold); font-variant-numeric: tabular-nums; margin: 6px 0 10px; }
+.unit { font: 600 1.45rem/1.3 "New York", "Iowan Old Style", Georgia, serif; text-wrap: balance; }
+.sum { color: var(--muted); font-size: .92rem; margin: 14px 0 0; text-wrap: pretty; }
+.kind { font-size: 1.1rem; text-wrap: pretty; margin: 28px 0 20px; }
+.go { display: block; width: 100%; border-radius: 16px; padding: 16px; font: inherit; font-weight: 600; font-size: 1.05rem; line-height: 1.3; text-decoration: none; cursor: pointer; border: 1px solid var(--gold); margin-top: 12px; }
+.main { background: var(--gold); color: #0B1220; } .second { background: transparent; color: var(--gold); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+footer { text-align: center; }
+</style>
+</head>
+<body><main>
+<div class="langs" id="langs" role="group" aria-label="Language"></div>
+<h1 data-t="title"></h1>
+<div class="card">
+<label for="h" data-t="question"></label>
+<div class="hours" id="hours"></div>
+<input type="range" id="h" min="0.5" max="12" step="0.5" value="3.5">
+</div>
+<div class="card" aria-live="polite">
+<div class="number" id="number"></div>
+<div class="unit" data-t="unit"></div>
+<p class="sum" id="sum"></p>
+</div>
+<p class="kind" data-t="kind"></p>
+<button class="go main" id="share" data-t="share"></button>
+<a class="go second" data-t="app" href="https://apps.apple.com/app/id6840646424"></a>
+<footer><span data-t="private"></span><br><a href="index.html">Ayah Scroll</a> · <a href="privacy.html" data-t="policy"></a></footer>
+</main>
+<script>
+// Everything happens on this page: the answer is never sent or stored.
+const HOURS_PER_READING = 30; // one juz an hour
+const LINK = 'https://uygaracar.github.io/ayahscroll-site/scrolled.html';
+const T = {
+  en: { name: 'English', title: 'How many Qurans do you scroll past in a year?', question: 'How long are you on your phone each day?', hours: h => `${h} ${h === '1' ? 'hour' : 'hours'} a day`, unit: 'times through the whole Quran',
+    sum: (y, r) => `${y} hours a year on the phone. At one juz an hour, the whole Quran takes about ${r} hours.`, kind: "You don't need all of those hours. Ten minutes a day is twice through in a year. Or start with 5 ayahs.",
+    share: 'Share my number', app: 'Read before you scroll, on iPhone', private: 'Nothing you enter is sent or stored.', policy: 'Privacy', card: 'The hours on my phone in a year would hold', small: 'What would yours hold?' },
+  tr: { name: 'Türkçe', title: 'Bir yılda kaç hatmi kaydırıp geçiyorsun?', question: 'Günde ne kadar telefondasın?', hours: h => `Günde ${h} saat`, unit: 'hatim',
+    sum: (y, r) => `Telefonda yılda ${y} saat. Saatte bir cüzle bir hatim yaklaşık ${r} saat sürer.`, kind: 'O saatlerin hepsine ihtiyacın yok. Günde on dakika, yılda iki hatim demek. Ya da 5 ayetle başla.',
+    share: 'Sayımı paylaş', app: 'Kaydırmadan önce oku, iPhone’da', private: 'Girdiğin hiçbir şey gönderilmez veya saklanmaz.', policy: 'Gizlilik', card: 'Bir yılda telefonda geçen saatlerime sığan', small: 'Seninkine kaç hatim sığardı?' },
+  id: { name: 'Indonesia', title: 'Berapa kali khatam yang terlewat karena scroll dalam setahun?', question: 'Berapa lama Anda memakai ponsel setiap hari?', hours: h => `${h} jam sehari`, unit: 'kali khatam Al-Qur’an',
+    sum: (y, r) => `${y} jam setahun di ponsel. Dengan satu juz per jam, sekali khatam perlu sekitar ${r} jam.`, kind: 'Anda tidak perlu semua jam itu. Sepuluh menit sehari berarti dua kali khatam dalam setahun. Atau mulai dengan 5 ayat.',
+    share: 'Bagikan angka saya', app: 'Baca dulu sebelum scroll, di iPhone', private: 'Yang Anda masukkan tidak dikirim atau disimpan.', policy: 'Privasi', card: 'Jam saya di ponsel dalam setahun cukup untuk', small: 'Kalau Anda, berapa?' },
+  ar: { name: 'العربية', title: 'كم ختمة تمرّ وأنت تتصفّح في السنة؟', question: 'كم تقضي على هاتفك كل يوم؟', hours: h => `${h} ساعة يوميًا`, unit: 'ختمة كاملة للقرآن',
+    sum: (y, r) => `${y} ساعة في السنة على الهاتف. وبمعدل جزء في الساعة تستغرق الختمة نحو ${r} ساعة.`, kind: 'لست بحاجة إلى كل تلك الساعات. عشر دقائق يوميًا تعني ختمتين في السنة. أو ابدأ بخمس آيات.',
+    share: 'شارك رقمي', app: 'اقرأ قبل أن تتصفّح، على iPhone', private: 'لا يُرسل ما تُدخله ولا يُحفظ.', policy: 'الخصوصية', card: 'ساعاتي على الهاتف في السنة تتسع لـ', small: 'وكم تتسع ساعاتك؟' },
+};
+const $ = id => document.getElementById(id);
+let lang = new URLSearchParams(location.search).get('lang') || (navigator.language || 'en').slice(0, 2);
+if (!T[lang]) lang = 'en';
+const locale = () => lang === 'ar' ? 'ar-EG' : lang;
+const format = n => new Intl.NumberFormat(locale()).format(n);
+const readings = () => Math.round($('h').value * 365 / HOURS_PER_READING);
+
+function show() {
+  const t = T[lang], hours = Number($('h').value);
+  $('hours').textContent = t.hours(format(hours));
+  $('h').setAttribute('aria-valuetext', $('hours').textContent);
+  $('number').textContent = format(readings());
+  $('sum').textContent = t.sum(format(Math.round(hours * 365)), format(HOURS_PER_READING));
+}
+function setLanguage(code) {
+  lang = code;
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = T[code].title;
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T[code][e.dataset.t]; });
+  document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.code === code));
+  show();
+}
+for (const code in T) {
+  const b = document.createElement('button');
+  b.textContent = T[code].name; b.dataset.code = code; b.lang = code;
+  b.onclick = () => setLanguage(code);
+  $('langs').append(b);
+}
+
+/** A 1080 x 1350 picture with the number, for stories and chats. */
+function drawCard() {
+  const t = T[lang], c = document.createElement('canvas'), W = c.width = 1080, H = c.height = 1350, g = c.getContext('2d');
+  g.fillStyle = '#090E19'; g.fillRect(0, 0, W, H);
+  const glow = g.createRadialGradient(W / 2, 520, 0, W / 2, 520, 760);
+  glow.addColorStop(0, '#1B2A49'); glow.addColorStop(1, 'rgba(9,14,25,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  g.textAlign = 'center'; g.direction = lang === 'ar' ? 'rtl' : 'ltr';
+  const serif = '"New York", "Iowan Old Style", Georgia, serif', sans = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  const text = (s, y, size, color, font, weight = 600, max = 900) => {
+    g.font = `${weight} ${size}px ${font}`; g.fillStyle = color;
+    const lines = []; let line = '';
+    for (const word of s.split(' ')) {
+      const next = line ? line + ' ' + word : word;
+      if (g.measureText(next).width > max && line) { lines.push(line); line = word; } else line = next;
+    }
+    lines.push(line);
+    lines.forEach((l, i) => g.fillText(l, W / 2, y + i * size * 1.28));
+  };
+  text(t.card, 270, 52, '#F4EEDF', serif);
+  text(format(readings()), 740, 380, '#DDB967', serif);
+  text(t.unit, 880, 64, '#F4EEDF', serif);
+  text(t.small, 1090, 42, '#A3ACBD', sans, 500);
+  text(LINK.replace('https://', ''), 1250, 30, '#DDB967', sans, 500, 1040);
+  return new Promise(done => c.toBlob(done, 'image/png'));
+}
+$('share').onclick = async () => {
+  const file = new File([await drawCard()], 'ayah-scroll.png', { type: 'image/png' });
+  const url = `${LINK}?lang=${lang}`;
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: `${T[lang].small} ${url}` }); } catch (e) { /* closed without sharing */ }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('h').oninput = show;
+setLanguage(lang);
+</script>
+</body>
+</html>
